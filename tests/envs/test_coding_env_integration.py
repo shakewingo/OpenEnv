@@ -6,7 +6,7 @@ These tests require Docker to be running and the coding-env image to be built:
     docker build -t coding-env:latest -f envs/coding_env/server/Dockerfile .
 
 Run with:
-    PYTHONPATH=src:envs uv run pytest tests/envs/test_coding_env_integration.py -v
+    SKIP_DOCKER_TESTS=0 PYTHONPATH=src:envs uv run pytest tests/envs/test_coding_env_integration.py -v
 """
 
 import os
@@ -41,7 +41,7 @@ def coding_env_client():
     This fixture is module-scoped to avoid starting/stopping containers
     for each test, which is slow.
     """
-    client = CodingEnv.from_docker_image("coding-env:latest")
+    client = CodingEnv.from_docker_image("coding-env:latest").sync()
     yield client
     client.close()
 

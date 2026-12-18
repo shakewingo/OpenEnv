@@ -1056,7 +1056,7 @@ class TestDockerIntegration:
     - Docker images to be built (e.g., echo-env:latest)
 
     Build the Docker image first:
-        cd src/envs/echo_env/server && docker build -t echo-env:latest .
+        docker build -t echo-env:latest -f envs/echo_env/server/Dockerfile envs/echo_env
 
     Run these tests with:
         pytest -m "integration and docker" tests/envs/test_auto_env.py -v
@@ -1096,7 +1096,8 @@ class TestDockerIntegration:
         if not result.stdout.strip():
             pytest.skip(
                 "Docker image 'echo-env:latest' not found. "
-                "Build it with: cd src/envs/echo_env/server && docker build -t echo-env:latest ."
+                "Build it with: docker build -t echo-env:latest "
+                "-f envs/echo_env/server/Dockerfile envs/echo_env"
             )
 
     def test_autoenv_with_docker_echo_env(self, check_echo_env_image):
@@ -1150,7 +1151,7 @@ class TestDockerIntegration:
         from openenv.core.generic_client import GenericEnvClient
 
         # Start Docker container using GenericEnvClient (MCP-first approach)
-        env = GenericEnvClient.from_docker_image("echo-env:latest")
+        env = GenericEnvClient.from_docker_image("echo-env:latest").sync()
 
         try:
             # Reset
@@ -1200,7 +1201,7 @@ class TestLocalServerIntegration:
     These tests require a server to be running on localhost.
 
     Start a server first:
-        cd src && python -m envs.echo_env.server.app
+        PYTHONPATH=src:envs uv run python -m echo_env.server.app
 
     Run these tests with:
         pytest -m integration tests/envs/test_auto_env.py::TestLocalServerIntegration -v
@@ -1220,7 +1221,7 @@ class TestLocalServerIntegration:
         except requests.RequestException:
             pytest.skip(
                 "Local echo server not running. "
-                "Start it with: cd src && python -m envs.echo_env.server.app"
+                "Start it with: PYTHONPATH=src:envs uv run python -m echo_env.server.app"
             )
 
     def test_autoenv_with_local_server(self, local_echo_server):
@@ -1236,7 +1237,7 @@ class TestLocalServerIntegration:
         from echo_env import EchoEnv
 
         # Connect to local server
-        with EchoEnv(base_url=local_echo_server) as env:
+        with EchoEnv(base_url=local_echo_server).sync() as env:
             # Reset
             result = env.reset()
             assert result is not None
@@ -1256,7 +1257,7 @@ class TestLocalServerIntegration:
         """Test multiple steps on local server."""
         from echo_env import EchoEnv
 
-        with EchoEnv(base_url=local_echo_server) as env:
+        with EchoEnv(base_url=local_echo_server).sync() as env:
             env.reset()
 
             messages = ["First message", "Second message", "Third message"]
