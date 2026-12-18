@@ -170,30 +170,16 @@ docker build -t coding-env:latest -f envs/coding_env/server/Dockerfile .
 SKIP_DOCKER_TESTS=0 uv run pytest tests/envs/test_coding_env_integration.py -v
 ```
 
-### Running the Full Example
-
-Run the complete example that demonstrates the full workflow:
-
-```bash
-python3 envs/coding_env/client/example_usage.py
-```
-
-This example shows:
-- Creating an environment from a Docker image
-- Resetting and executing code through the environment
-- Automatic cleanup with `close()`
-
 ## Project Structure
 
 ```
 coding_env/
 ├── README.md              # This file
 ├── models.py              # Action, Observation, and State models
-├── client/
-│   ├── coding_env_client.py  # CodingEnv client implementation
-│   └── example_usage.py      # Usage examples
+├── client.py              # CodingEnv client implementation
 └── server/
     ├── python_codeact_env.py  # Core environment logic
+    ├── python_executor.py     # Worker processes that run the code
     ├── app.py                 # FastAPI application
     ├── transforms.py          # Observation transforms
     ├── Dockerfile             # Container image definition
